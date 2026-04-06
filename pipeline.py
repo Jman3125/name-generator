@@ -50,3 +50,8 @@ def data():
     Xtest, Ytest, = build_dataset(words[n2:])
 
     return Xtr, Ytr, Xdev, Ydev
+
+
+Xtr, Ytr, Xdev, Ydev = data()
+
+print(Ydev.shape, Xdev.shape)

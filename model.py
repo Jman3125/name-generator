@@ -113,35 +113,70 @@ def train():
       models_params[m][j] = outputs[j]
 
 
-  return models_params
+
+  #this function will take in a dataset or sequence and return each models logits in an array
+  def get_logits_for_model(data):
+    logits_array = []
+    for m in range(models):
+        # C, W1, b1, W2, b2
+        model_weights = [models_params[m][0], models_params[m][1], models_params[m][2], models_params[m][3], models_params[m][4]]
+
+        C, W1, b1, W2, b2 = model_weights
+
+        #dev set test
+        emb = C[data]
+        h = torch.tanh(emb.view(-1,inputs) @ W1 + b1)
+        logits = h @ W2 + b2
+        logits_array.append(logits)
+
+    return logits_array
+  
+
+  #This takes in an array of model output logits and averages all models outputs into one
+  def average_outputs(model_predictions_array):
+    logits_sum = 0
+    for m in range(models):
+      logits_sum += model_predictions_array[m]
+
+    avg_logits = logits_sum / models
+    final_probs = F.softmax(avg_logits, dim=1)
+
+    return final_probs
 
 
+  #return the models logits on the dev set, and sample form the model
+
+  #get all x number of models predictions on dev set
+  print(f"Dev set shape {Xdev.shape}")
+  print(f"YDev set shape {Ydev.shape}")
+
+  logits_dev_array = get_logits_for_model(Xdev)
+
+  final_probs = average_outputs(logits_dev_array)
+
+  print(f"Final probs shape: {final_probs.shape}")
 
 
+  #get all x number of models predictions on a context window sample
+  samples = []
+  #Sample from the model
+  for _ in range(20):
+    context = [0] * block_size
 
+    out = []
 
+    while True:
+        logits_array = get_logits_for_model(torch.tensor(context))
 
+        probs = average_outputs(logits_array)
 
+        ix = torch.multinomial(probs, num_samples=1).item()
+        context = context[1:] + [ix]
+        out.append(ix)
+        if ix == 0:
+            break
+    samples.append(''.join(itos[i] for i in out))
 
-  # samples = []
-  # #Sample from the model
-  # for _ in range(20):
+  #need to pass in Ydev because I calculate dev loss in main.py
+  return final_probs, samples, Ydev
 
-  #   # print(w)
-  #   context = [0] * block_size
-
-  #   out = []
-
-
-  #   while True:
-  #     emb = C[torch.tensor(context)]
-  #     inputs = emb_dim * block_size
-  #     h = torch.tanh(emb.view(1, inputs) @ W1 + b1)
-  #     logits = h @ W2 + b2
-  #     probs = F.softmax(logits, dim=1)
-  #     ix = torch.multinomial(probs, num_samples=1, generator=g).item()
-  #     context = context[1:] + [ix]
-  #     out.append(ix)
-  #     if ix == 0:
-  #       break
-  #   samples.append(''.join(itos[i] for i in out))

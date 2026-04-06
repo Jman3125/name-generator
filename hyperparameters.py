@@ -2,25 +2,25 @@
 
 def params():
     # neurons in hidden layer
-    neurons = 35
+    neurons = 45
 
     #number of embedding dimensions
-    emb_dim = 15
+    emb_dim = 17
 
     #number of characters sampled for input
     block_size = 3
 
     #learning rate
-    lr = 0.3
+    lr = 0.26
 
     #batch size
-    batch_size = 2080
+    batch_size = 1024
 
     #training runs 40000
-    truns = 3000
+    truns = 5000
 
     #multiplicative lr rate decay every quarter
-    lrd = 0.8
+    lrd = 0.9
 
     #input shape
     inputs = emb_dim * block_size
