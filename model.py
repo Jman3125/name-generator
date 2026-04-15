@@ -5,7 +5,7 @@ from pipeline import data
 
 #main model
 
-neurons, emb_dim, block_size, lr, batch_size, truns, lrd, inputs, models = params()
+neurons, emb_dim, block_size, lr, batch_size, truns, inputs, models = params()
 
 
 words = open('names.txt', 'r').read().splitlines()
@@ -31,8 +31,8 @@ def init_nn(g):
   C = torch.randn((27,emb_dim), generator=g)
   W1 = torch.randn((inputs,neurons), generator=g)
   b1 = torch.randn(neurons, generator=g)
-  W2 = torch.randn((neurons, 27), generator=g)
-  b2 = torch.randn(27, generator=g)
+  W2 = torch.randn((neurons, 27), generator=g) * 0.1
+  b2 = torch.randn(27, generator=g) * 0
   parameters = [C, W1, b1, W2, b2]
   for p in parameters:
     p.requires_grad = True
@@ -71,22 +71,17 @@ def train():
       logits = h @ W2 + b2
 
       #Loss
-      loss = F.cross_entropy(logits, Ytr[ix]) + 5*(W1**2).mean() + 2*(W2**2).mean()
+      loss = F.cross_entropy(logits, Ytr[ix]) + 2*(W2**2).mean()
       #Backward pass
       for p in parameters:
         p.grad = None
 
       loss.backward()
 
-      lrn = lr
+      lrn = lr if i < truns * 0.8 else 0.01
       for p in parameters:
-        #decay the learning rate by lrd every 1/4 training runs
-        quarter = truns // 4
-        if i % quarter == 0 and i != 0:
-          lrn *= lrd
-
         #step
-        p.data += -lr * p.grad
+        p.data += -lrn * p.grad
 
     #full training test
     emb = C[Xtr]
@@ -147,15 +142,10 @@ def train():
   #return the models logits on the dev set, and sample form the model
 
   #get all x number of models predictions on dev set
-  print(f"Dev set shape {Xdev.shape}")
-  print(f"YDev set shape {Ydev.shape}")
 
   logits_dev_array = get_logits_for_model(Xdev)
 
   final_probs = average_outputs(logits_dev_array)
-
-  print(f"Final probs shape: {final_probs.shape}")
-
 
   #get all x number of models predictions on a context window sample
   samples = []

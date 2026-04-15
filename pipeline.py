@@ -4,7 +4,7 @@ import random
 import torch
 from hyperparameters import params
 
-_, _, block_size, _, _, _, _, _, _ = params()
+_, _, block_size, _, _, _, _, _ = params()
 
 words = open('names.txt', 'r').read().splitlines()
 
@@ -53,5 +53,3 @@ def data():
 
 
 Xtr, Ytr, Xdev, Ydev = data()
-
-print(Ydev.shape, Xdev.shape)
